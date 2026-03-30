@@ -4,7 +4,7 @@ import Layout from '../layouts/Layout.astro';
 
 <Layout pageTitle="Biblioteca">
 	<main class="home-page">
-		<section class="hero" transition:name="home-hero" transition:animate="slide">
+		<section class="hero" transition:name="home-hero" transition:animate="fade">
 			<div class="hero__copy">
 				<p class="eyebrow">Biblioteca técnica viva</p>
 				<h1>Tu conocimiento operativo en una biblioteca clara, navegable y lista para crecer.</h1>
@@ -115,6 +115,47 @@ import Layout from '../layouts/Layout.astro';
 	</main>
 </Layout>
 
+<script>
+	import { gsap } from 'gsap';
+	import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+	gsap.registerPlugin(ScrollTrigger);
+
+	const setupHomeMotion = () => {
+		const hero = document.querySelector('.hero');
+		const cards = gsap.utils.toArray('.hero-card, .hero-metrics div, .promise-grid article, .story__list div, .cta');
+
+		if (hero) {
+			gsap.fromTo(
+				hero,
+				{ opacity: 0, y: 18 },
+				{ opacity: 1, y: 0, duration: 0.75, ease: 'power2.out' },
+			);
+		}
+
+		for (const item of cards) {
+			gsap.fromTo(
+				item,
+				{ opacity: 0, y: 22 },
+				{
+					opacity: 1,
+					y: 0,
+					duration: 0.65,
+					ease: 'power2.out',
+					scrollTrigger: {
+						trigger: item,
+						start: 'top 85%',
+						toggleActions: 'play none none none',
+					},
+				},
+			);
+		}
+	};
+
+	document.addEventListener('astro:page-load', setupHomeMotion);
+	setupHomeMotion();
+</script>
+
 <style>
 	.home-page {
 		max-width: 1320px;
@@ -195,8 +236,9 @@ import Layout from '../layouts/Layout.astro';
 	}
 
 	.primary {
-		background: var(--accent);
-		color: var(--accent-contrast);
+		background: var(--highlight);
+		color: #fff4ea;
+		box-shadow: 0 10px 26px rgba(210, 107, 44, 0.24);
 	}
 
 	.secondary {

@@ -73,7 +73,7 @@ const isSectionLanding = page.kind === 'section-index';
 			</nav>
 		</aside>
 
-		<main class="content-panel" transition:name="document-panel" transition:animate="slide">
+		<main class="content-panel" transition:name="document-panel" transition:animate="fade">
 			<header class="content-header">
 				<p class="breadcrumb">
 					<a href="/documentacion">Documentación</a>
@@ -115,30 +115,35 @@ const isSectionLanding = page.kind === 'section-index';
 
 		<aside class="right-rail">
 			<p class="rail-title">En esta página</p>
-			{
-				toc.length > 0 ? (
-					<ul class="toc-list">
-						{
-							toc.map((heading) => (
-								<li class:list={[heading.depth === 3 && 'nested']}>
-									<a href={`#${heading.slug}`} data-toc-link data-target={heading.slug}>
-										{heading.text}
-									</a>
-								</li>
-							))
-						}
-					</ul>
-				) : (
-					<p class="toc-empty">Sin encabezados navegables.</p>
-				)
-			}
+			<div class="toc-shell">
+				{toc.length > 0 && <span class="toc-marker" data-toc-marker aria-hidden="true"></span>}
+				{
+					toc.length > 0 ? (
+						<ul class="toc-list">
+							{
+								toc.map((heading) => (
+									<li class:list={[heading.depth === 3 && 'nested']}>
+										<a href={`#${heading.slug}`} data-toc-link data-target={heading.slug}>
+											{heading.text}
+										</a>
+									</li>
+								))
+							}
+						</ul>
+					) : (
+						<p class="toc-empty">Sin encabezados navegables.</p>
+					)
+				}
+			</div>
 		</aside>
 	</div>
 </Layout>
 
-<script is:inline>
+<script>
+	import { gsap } from 'gsap';
+
 	const setupSectionTree = () => {
-		const storageKey = 'biblioteca-section-tree';
+		const storageKey = 'biblioteca-section-tree-v2';
 		const groups = Array.from(document.querySelectorAll('[data-section-group]'));
 
 		if (groups.length === 0) {
@@ -163,6 +168,7 @@ const isSectionLanding = page.kind === 'section-index';
 			} else {
 				group.open = group.dataset.currentSection === 'true';
 			}
+
 			group.ontoggle = () => {
 				parsedState[slug] = group.open;
 				sessionStorage.setItem(storageKey, JSON.stringify(parsedState));
@@ -172,6 +178,8 @@ const isSectionLanding = page.kind === 'section-index';
 
 	const setupActiveToc = () => {
 		const tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'));
+		const marker = document.querySelector('[data-toc-marker]');
+
 		if (tocLinks.length === 0) {
 			return;
 		}
@@ -186,7 +194,18 @@ const isSectionLanding = page.kind === 'section-index';
 
 		const setActive = (id) => {
 			for (const link of tocLinks) {
-				link.classList.toggle('is-active', link.getAttribute('data-target') === id);
+				const isActive = link.getAttribute('data-target') === id;
+				link.classList.toggle('is-active', isActive);
+
+				if (isActive && marker instanceof HTMLElement) {
+					const top = link.offsetTop + link.offsetHeight / 2 - marker.offsetHeight / 2;
+					gsap.to(marker, {
+						y: top,
+						duration: 0.28,
+						ease: 'power2.out',
+						overwrite: true,
+					});
+				}
 			}
 		};
 
@@ -273,7 +292,7 @@ const isSectionLanding = page.kind === 'section-index';
 		display: inline-block;
 		margin-bottom: 20px;
 		font-weight: 700;
-		color: var(--accent);
+		color: var(--highlight);
 	}
 
 	.section-docs,
@@ -307,11 +326,11 @@ const isSectionLanding = page.kind === 'section-index';
 	}
 
 	.section-docs a.active {
-		color: var(--accent-strong);
+		color: var(--highlight-strong);
 		font-weight: 600;
-		border-left-color: var(--accent);
-		background: var(--accent-soft);
-		box-shadow: inset 2px 0 0 var(--accent);
+		border-left-color: var(--highlight);
+		background: var(--highlight-soft);
+		box-shadow: inset 2px 0 0 var(--highlight);
 	}
 
 	.knowledge-tree {
@@ -359,8 +378,8 @@ const isSectionLanding = page.kind === 'section-index';
 		display: inline-grid;
 		place-items: center;
 		border-radius: 999px;
-		background: var(--accent-soft);
-		color: var(--accent);
+		background: var(--highlight-soft);
+		color: var(--highlight);
 	}
 
 	.section-group[open] .section-summary::before {
@@ -368,7 +387,7 @@ const isSectionLanding = page.kind === 'section-index';
 	}
 
 	.section-summary.current-section {
-		background: var(--accent-soft);
+		background: var(--highlight-soft);
 	}
 
 	.section-docs {
@@ -455,6 +474,22 @@ const isSectionLanding = page.kind === 'section-index';
 		border-radius: 0 18px 18px 0;
 	}
 
+	.toc-shell {
+		position: relative;
+	}
+
+	.toc-marker {
+		position: absolute;
+		left: -10px;
+		top: 0;
+		width: 8px;
+		height: 8px;
+		border-radius: 999px;
+		background: var(--highlight);
+		box-shadow: 0 0 0 6px color-mix(in srgb, var(--highlight) 18%, transparent);
+		pointer-events: none;
+	}
+
 	.toc-list .nested {
 		padding-left: 12px;
 	}
@@ -474,20 +509,8 @@ const isSectionLanding = page.kind === 'section-index';
 
 	.toc-list a.is-active {
 		background: transparent;
-		color: var(--accent-strong);
+		color: var(--highlight-strong);
 		box-shadow: none;
-	}
-
-	.toc-list a.is-active::before {
-		content: '';
-		position: absolute;
-		left: -10px;
-		top: 50%;
-		width: 8px;
-		height: 8px;
-		border-radius: 999px;
-		background: var(--accent);
-		transform: translateY(-50%);
 	}
 
 	.toc-empty {

@@ -24,7 +24,7 @@ const { pageTitle } = Astro.props;
 		</script>
 	</head>
 	<body>
-		<header class="site-header">
+		<header class="site-header" transition:persist>
 			<div class="site-header__inner">
 				<a class="brand" href="/">
 					<span class="brand__mark">B</span>
@@ -40,8 +40,8 @@ const { pageTitle } = Astro.props;
 				</nav>
 
 				<button class="theme-toggle" type="button" aria-label="Cambiar tema" data-theme-toggle>
-					<span class="theme-toggle__sun">Dia</span>
-					<span class="theme-toggle__moon">Noche</span>
+					<span class="theme-toggle__sun" data-theme-option="light">Dia</span>
+					<span class="theme-toggle__moon" data-theme-option="dark">Noche</span>
 				</button>
 			</div>
 		</header>
@@ -49,22 +49,103 @@ const { pageTitle } = Astro.props;
 		<slot />
 
 		<script is:inline>
-			const setupThemeToggle = () => {
-				const button = document.querySelector('[data-theme-toggle]');
-				if (!(button instanceof HTMLButtonElement)) {
-					return;
-				}
+			(() => {
+				const storageKey = 'biblioteca-theme';
 
-				button.onclick = () => {
-					const nextTheme =
-						document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-					document.documentElement.dataset.theme = nextTheme;
-					localStorage.setItem('biblioteca-theme', nextTheme);
+				const getPreferredTheme = () => {
+					const storedTheme = localStorage.getItem(storageKey);
+					if (storedTheme === 'light' || storedTheme === 'dark') {
+						return storedTheme;
+					}
+
+					return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 				};
-			};
 
-			document.addEventListener('astro:page-load', setupThemeToggle);
-			setupThemeToggle();
+				const applyTheme = (theme) => {
+					document.documentElement.dataset.theme = theme;
+					localStorage.setItem(storageKey, theme);
+				};
+
+				const syncThemeControls = () => {
+					const theme = document.documentElement.dataset.theme ?? getPreferredTheme();
+					const options = document.querySelectorAll('[data-theme-option]');
+					for (const option of options) {
+						const isActive = option.getAttribute('data-theme-option') === theme;
+						option.classList.toggle('is-active', isActive);
+						option.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+					}
+				};
+
+				const bindThemeToggle = () => {
+					const button = document.querySelector('[data-theme-toggle]');
+					if (!(button instanceof HTMLButtonElement)) {
+						return;
+					}
+
+					button.onclick = () => {
+						const nextTheme =
+							(document.documentElement.dataset.theme ?? getPreferredTheme()) === 'dark'
+								? 'light'
+								: 'dark';
+						applyTheme(nextTheme);
+						syncThemeControls();
+					};
+				};
+
+				window.__bibliotecaTheme = window.__bibliotecaTheme ?? {
+					applyTheme,
+					syncThemeControls,
+					bindThemeToggle,
+				};
+
+				const refreshThemeUi = () => {
+					const api = window.__bibliotecaTheme;
+					api.applyTheme(getPreferredTheme());
+					api.bindThemeToggle();
+					api.syncThemeControls();
+				};
+
+				document.addEventListener('astro:after-swap', refreshThemeUi);
+				document.addEventListener('astro:page-load', refreshThemeUi);
+				refreshThemeUi();
+			})();
+		</script>
+		<script is:inline>
+			(() => {
+				const preventRedundantNavigation = (event) => {
+					const target = event.target;
+					if (!(target instanceof Element)) {
+						return;
+					}
+
+					const link = target.closest('a');
+					if (!(link instanceof HTMLAnchorElement)) {
+						return;
+					}
+
+					if (link.target && link.target !== '_self') {
+						return;
+					}
+
+					const href = link.getAttribute('href');
+					if (!href || href.startsWith('#')) {
+						return;
+					}
+
+					const currentUrl = new URL(window.location.href);
+					const targetUrl = new URL(link.href, window.location.href);
+
+					const samePath = currentUrl.pathname === targetUrl.pathname;
+					const sameSearch = currentUrl.search === targetUrl.search;
+					const sameHash = currentUrl.hash === targetUrl.hash;
+
+					if (samePath && sameSearch && sameHash) {
+						event.preventDefault();
+					}
+				};
+
+				document.addEventListener('click', preventRedundantNavigation);
+			})();
 		</script>
 	</body>
 </html>
@@ -83,6 +164,9 @@ const { pageTitle } = Astro.props;
 		--accent: #1d5a48;
 		--accent-strong: #0f362b;
 		--accent-contrast: #f7f1e6;
+		--highlight: #d26b2c;
+		--highlight-strong: #9f4718;
+		--highlight-soft: rgba(210, 107, 44, 0.14);
 		--hero-text: #f7f1e6;
 		--accent-soft: rgba(29, 90, 72, 0.12);
 		--hero-start: #15372e;
@@ -104,6 +188,9 @@ const { pageTitle } = Astro.props;
 		--accent: #89c9b1;
 		--accent-strong: #c6f3dd;
 		--accent-contrast: #0f1915;
+		--highlight: #ff9e57;
+		--highlight-strong: #ffd2ad;
+		--highlight-soft: rgba(255, 158, 87, 0.16);
 		--hero-text: #f3ecdf;
 		--accent-soft: rgba(137, 201, 177, 0.12);
 		--hero-start: #14251f;
@@ -228,8 +315,7 @@ const { pageTitle } = Astro.props;
 		font-weight: 700;
 	}
 
-	:root[data-theme='light'] .theme-toggle__sun,
-	:root[data-theme='dark'] .theme-toggle__moon {
+	.theme-toggle .is-active {
 		background: var(--accent);
 		color: var(--accent-contrast);
 	}

@@ -13,6 +13,7 @@
     "@astrojs/sitemap": "^3.7.2",
     "@astrojs/svelte": "^8.0.4",
     "astro": "^6.1.1",
+    "gsap": "^3.14.2",
     "svelte": "^5.55.1",
     "typescript": "^5.9.3"
   }
