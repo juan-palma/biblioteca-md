@@ -1,0 +1,30 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+    image: project/backend:local
+    environment:
+      PORT: ${PORT:-3001}
+      API_PREFIX: ${API_PREFIX:-api}
+    ports:
+      - '${PORT:-3001}:3001'
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend/Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://127.0.0.1:3001/api}
+        NEXT_PUBLIC_WIDGET_BASE_URL: ${NEXT_PUBLIC_WIDGET_BASE_URL:-http://127.0.0.1:4173}
+    image: project/frontend:local
+    ports:
+      - '${FRONTEND_PORT:-3000}:3000'
+
+  widget:
+    build:
+      context: .
+      dockerfile: docker/widget/Dockerfile
+    image: project/widget:local
+    ports:
+      - '${WIDGET_PORT:-4173}:80'

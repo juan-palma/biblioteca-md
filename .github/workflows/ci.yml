@@ -1,0 +1,59 @@
+# CI Pipeline - Base Template
+# Customize per project: uncomment and configure sections as needed
+
+name: CI
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [develop]
+
+# Uncomment and configure jobs as the project takes shape
+
+# jobs:
+#   lint:
+#     runs-on: ubuntu-latest
+#     steps:
+#       - uses: actions/checkout@v4
+#       - uses: actions/setup-node@v4
+#         with:
+#           node-version: '20'
+#           cache: 'pnpm'
+#       - run: pnpm install --frozen-lockfile
+#       - run: pnpm lint
+
+#   test:
+#     runs-on: ubuntu-latest
+#     needs: lint
+#     steps:
+#       - uses: actions/checkout@v4
+#       - uses: actions/setup-node@v4
+#         with:
+#           node-version: '20'
+#           cache: 'pnpm'
+#       - run: pnpm install --frozen-lockfile
+#       - run: pnpm test
+
+#   build:
+#     runs-on: ubuntu-latest
+#     needs: test
+#     steps:
+#       - uses: actions/checkout@v4
+#       - uses: actions/setup-node@v4
+#         with:
+#           node-version: '20'
+#           cache: 'pnpm'
+#       - run: pnpm install --frozen-lockfile
+#       - run: pnpm build
+
+#   security:
+#     runs-on: ubuntu-latest
+#     steps:
+#       - uses: actions/checkout@v4
+#       - uses: actions/setup-node@v4
+#         with:
+#           node-version: '20'
+#           cache: 'pnpm'
+#       - run: pnpm install --frozen-lockfile
+#       - run: pnpm audit --audit-level=high

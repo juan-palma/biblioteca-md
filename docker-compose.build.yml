@@ -1,0 +1,33 @@
+name: ${COMPOSE_PROJECT_NAME:-project-build}
+
+services:
+  backend:
+    image: ${GHCR_NAMESPACE}/project-backend:${IMAGE_TAG}
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+    env_file:
+      - .env.build.embed
+    ports:
+      - '${BACKEND_BIND:-127.0.0.1:3001}:3001'
+
+  frontend:
+    image: ${GHCR_NAMESPACE}/project-frontend:${IMAGE_TAG}
+    build:
+      context: .
+      dockerfile: docker/frontend/Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL}
+        NEXT_PUBLIC_WIDGET_BASE_URL: ${NEXT_PUBLIC_WIDGET_BASE_URL}
+    env_file:
+      - .env.build.embed
+    ports:
+      - '${FRONTEND_BIND:-127.0.0.1:3000}:3000'
+
+  widget:
+    image: ${GHCR_NAMESPACE}/project-widget:${IMAGE_TAG}
+    build:
+      context: .
+      dockerfile: docker/widget/Dockerfile
+    ports:
+      - '${WIDGET_BIND:-127.0.0.1:4173}:80'

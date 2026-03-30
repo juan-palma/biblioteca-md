@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "project": {
+    "name": "master-template",
+    "description": "Base reusable para iniciar proyectos con gobernanza, agentes y documentacion profesional"
+  },
+  "permissions": {
+    "allow": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Write",
+      "Edit"
+    ],
+    "deny": []
+  },
+  "env": {
+    "PROJECT_ROOT": ".",
+    "GOVERNANCE_PATH": "/Users/juan/Sites/_Plantillas/desarrollo-agents/shared-governance"
+  }
+}

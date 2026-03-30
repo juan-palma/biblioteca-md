@@ -1,0 +1,21 @@
+name: ${COMPOSE_PROJECT_NAME:-project}
+
+services:
+  backend:
+    image: ${GHCR_NAMESPACE}/project-backend:${IMAGE_TAG}
+    env_file:
+      - .env.vps.embed
+    ports:
+      - '${BACKEND_BIND:-127.0.0.1:3001}:3001'
+
+  frontend:
+    image: ${GHCR_NAMESPACE}/project-frontend:${IMAGE_TAG}
+    env_file:
+      - .env.vps.embed
+    ports:
+      - '${FRONTEND_BIND:-127.0.0.1:3003}:3000'
+
+  widget:
+    image: ${GHCR_NAMESPACE}/project-widget:${IMAGE_TAG}
+    ports:
+      - '${WIDGET_BIND:-127.0.0.1:4173}:80'
