@@ -27,6 +27,49 @@ Description of what happened, what was decided, and why.
 
 <!-- New entries go at the top -->
 
+### 2026-03-30 - Paleta global extraída a archivo de tema
+
+**Stage:** implementation / validation
+**Type:** change
+
+Se movieron los tokens globales de color y superficie desde `Layout.astro` hacia `apps/bitacora/src/styles/theme.css`. La nueva estructura separa la base inspirada en Starlight (`--sl-color-*`), las aliases semánticas del proyecto y el set de `highlight` reservado para estados activos.
+
+**Impact:** la paleta queda centralizada, más fácil de mantener y lista para afinación manual o para futuras variantes de tema.
+**Status:** resolved
+
+### 2026-03-30 - Navegación de docs persistente y tema con modo Auto
+
+**Stage:** implementation / validation
+**Type:** change
+
+Se adaptó la experiencia de documentación para acercarla al patrón de Astro Docs. La columna izquierda en `/documentacion/*` ahora persiste entre navegaciones con `transition:persist`, el estado expandido/contraído de cada sección se guarda en `localStorage`, y el header pasó a manejar un selector de tema con `Auto`, `Día` y `Noche`.
+
+También se actualizaron los tokens visuales globales hacia una paleta más cercana al lenguaje de Astro Docs, manteniendo separado el color de `highlight` del acento general para futuras paletas.
+
+**Impact:** la navegación entre documentos debería percibirse más estable, conservar contexto del usuario y permitir tema automático según preferencia del sistema.
+**Status:** resolved
+
+### 2026-03-30 - Acordeones de navegación forzados a inicio contraído
+
+**Stage:** implementation / validation
+**Type:** fix
+
+Se eliminó la restauración por `sessionStorage` y la apertura automática de la sección actual en la navegación lateral de `/documentacion/*`. A partir de este ajuste, todos los acordeones de "Todas las secciones" comienzan contraídos en cada carga, para evitar aperturas inesperadas y mantener el árbol compacto desde el inicio.
+
+**Impact:** el comportamiento inicial de la columna izquierda queda determinista y alineado con la expectativa de exploración compacta.
+**Status:** resolved
+
+### 2026-03-30 - Kit de autoría de contenido agregado fuera del build
+
+**Stage:** documentation
+**Type:** change
+
+Se agregó `content-authoring-kit/` en la raíz del proyecto como espacio de referencia para autores de contenido. Este directorio queda fuera de `apps/bitacora/src` y por lo tanto no participa en el build ni en la lectura de Astro.
+
+El kit incluye una guía breve y una carpeta demo clonable con una nueva sección, su `index.md` y un documento hijo comentado. La intención es que cualquier usuario pueda copiar la carpeta, renombrarla y empezar a llenar contenido sin tocar código.
+
+**Impact:** reduce fricción para crear nuevas secciones/documentos y deja una base reutilizable para futuros usuarios del sistema.
+**Status:** resolved
 ### 2026-03-30 - Revisión local disponible y ADR-0001 aceptado
 
 **Stage:** validation

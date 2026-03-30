@@ -180,6 +180,25 @@ Detailed API contracts, integration specifications, and data schemas.
 
 **Reasoning:** sidebars and reading shells must remain visually stable while the user explores content. State feedback should be perceptible without moving surrounding elements.
 
+### Theme Tokens Contract
+
+**Source of truth:** `apps/bitacora/src/styles/theme.css`
+
+**Rule:** the global visual palette must be edited from the dedicated theme file, not inline inside layouts or pages.
+
+**Token groups:**
+- `--sl-color-*`
+  - Starlight-inspired base palette used as the visual foundation
+- semantic project tokens such as `--surface`, `--text`, `--accent`, `--line`
+  - aliases consumed by the app UI
+- highlight tokens: `--highlight`, `--highlight-strong`, `--highlight-soft`
+  - reserved for active states and intentionally separate from the base accent
+
+**Editing guidance:**
+- If the goal is to align with Astro/Starlight, adjust `--sl-color-*` first.
+- If the goal is to tune only this project's UI without changing the base reference palette, adjust the semantic aliases.
+- Do not merge `highlight` into the normal accent tokens; it is reserved for stronger active-state contrast.
+
 ## Upgrade Plan Contract
 
 ### Objective

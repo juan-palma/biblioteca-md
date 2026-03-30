@@ -1,5 +1,6 @@
 ---
 import { ClientRouter } from 'astro:transitions';
+import '../styles/theme.css';
 
 const { pageTitle } = Astro.props;
 ---
@@ -11,15 +12,50 @@ const { pageTitle } = Astro.props;
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<meta name="generator" content={Astro.generator} />
 		<title>{pageTitle}</title>
+		<style is:inline>
+			html {
+				background: hsl(220, 16%, 98%);
+			}
+
+			html[data-theme='light'] {
+				background: hsl(220, 16%, 98%);
+			}
+
+			html[data-theme='dark'] {
+				background: hsl(224, 10%, 10%);
+			}
+
+			@media (prefers-color-scheme: dark) {
+				html:not([data-theme]) {
+					background: hsl(224, 10%, 10%);
+				}
+			}
+
+			body {
+				background: inherit;
+			}
+		</style>
 		<ClientRouter />
 		<script is:inline>
 			(() => {
-				const storageKey = 'biblioteca-theme';
-				const storedTheme = localStorage.getItem(storageKey);
-				const preferredTheme = window.matchMedia('(prefers-color-scheme: dark)').matches
-					? 'dark'
-					: 'light';
-				document.documentElement.dataset.theme = storedTheme ?? preferredTheme;
+				const storageKey = 'biblioteca-theme-preference';
+				const storedPreference = localStorage.getItem(storageKey);
+				const preference =
+					storedPreference === 'light' || storedPreference === 'dark' || storedPreference === 'auto'
+						? storedPreference
+						: 'auto';
+				const resolvedTheme =
+					preference === 'auto'
+						? window.matchMedia('(prefers-color-scheme: dark)').matches
+							? 'dark'
+							: 'light'
+						: preference;
+
+				document.documentElement.dataset.theme = resolvedTheme;
+				document.documentElement.dataset.themePreference = preference;
+				document.documentElement.style.backgroundColor =
+					resolvedTheme === 'dark' ? 'hsl(224, 10%, 10%)' : 'hsl(220, 16%, 98%)';
+				document.documentElement.style.colorScheme = resolvedTheme;
 			})();
 		</script>
 	</head>
@@ -35,14 +71,15 @@ const { pageTitle } = Astro.props;
 				</a>
 
 				<nav class="site-nav" aria-label="Principal">
-					<a href="/">Inicio</a>
-					<a href="/documentacion">Conocimiento</a>
+					<a href="/" data-site-link="/">Inicio</a>
+					<a href="/documentacion" data-site-link="/documentacion">Conocimiento</a>
 				</nav>
 
-				<button class="theme-toggle" type="button" aria-label="Cambiar tema" data-theme-toggle>
-					<span class="theme-toggle__sun" data-theme-option="light">Dia</span>
-					<span class="theme-toggle__moon" data-theme-option="dark">Noche</span>
-				</button>
+				<div class="theme-toggle" role="group" aria-label="Seleccionar tema" data-theme-toggle>
+					<button type="button" data-theme-option="auto">Auto</button>
+					<button type="button" data-theme-option="light">Día</button>
+					<button type="button" data-theme-option="dark">Noche</button>
+				</div>
 			</div>
 		</header>
 
@@ -50,60 +87,123 @@ const { pageTitle } = Astro.props;
 
 		<script is:inline>
 			(() => {
-				const storageKey = 'biblioteca-theme';
+				const storageKey = 'biblioteca-theme-preference';
+				const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
-				const getPreferredTheme = () => {
-					const storedTheme = localStorage.getItem(storageKey);
-					if (storedTheme === 'light' || storedTheme === 'dark') {
-						return storedTheme;
+				const getStoredPreference = () => {
+					const storedPreference = localStorage.getItem(storageKey);
+					if (
+						storedPreference === 'light' ||
+						storedPreference === 'dark' ||
+						storedPreference === 'auto'
+					) {
+						return storedPreference;
 					}
 
-					return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+					return 'auto';
 				};
 
-				const applyTheme = (theme) => {
-					document.documentElement.dataset.theme = theme;
-					localStorage.setItem(storageKey, theme);
+				const resolveTheme = (preference) => {
+					if (preference === 'auto') {
+						return mediaQuery.matches ? 'dark' : 'light';
+					}
+
+					return preference;
+				};
+
+				const applyThemePreference = (preference) => {
+					const resolvedTheme = resolveTheme(preference);
+					document.documentElement.dataset.themePreference = preference;
+					document.documentElement.dataset.theme = resolvedTheme;
+					localStorage.setItem(storageKey, preference);
 				};
 
 				const syncThemeControls = () => {
-					const theme = document.documentElement.dataset.theme ?? getPreferredTheme();
+					const preference =
+						document.documentElement.dataset.themePreference ?? getStoredPreference();
 					const options = document.querySelectorAll('[data-theme-option]');
 					for (const option of options) {
-						const isActive = option.getAttribute('data-theme-option') === theme;
+						if (!(option instanceof HTMLButtonElement)) {
+							continue;
+						}
+
+						const isActive = option.dataset.themeOption === preference;
 						option.classList.toggle('is-active', isActive);
-						option.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+						option.setAttribute('aria-pressed', String(isActive));
+					}
+				};
+
+				const syncSiteNavigation = () => {
+					const currentPath = window.location.pathname;
+					const links = document.querySelectorAll('[data-site-link]');
+					for (const link of links) {
+						if (!(link instanceof HTMLAnchorElement)) {
+							continue;
+						}
+
+						const basePath = link.dataset.siteLink ?? link.pathname;
+						const isActive =
+							basePath === '/'
+								? currentPath === '/'
+								: currentPath === basePath || currentPath.startsWith(`${basePath}/`);
+						link.classList.toggle('is-active', isActive);
+						link.setAttribute('aria-current', isActive ? 'page' : 'false');
 					}
 				};
 
 				const bindThemeToggle = () => {
-					const button = document.querySelector('[data-theme-toggle]');
-					if (!(button instanceof HTMLButtonElement)) {
+					const controls = document.querySelectorAll('[data-theme-option]');
+					for (const control of controls) {
+						if (!(control instanceof HTMLButtonElement)) {
+							continue;
+						}
+
+						control.onclick = () => {
+							const nextPreference = control.dataset.themeOption;
+							if (
+								nextPreference !== 'auto' &&
+								nextPreference !== 'light' &&
+								nextPreference !== 'dark'
+							) {
+								return;
+							}
+
+							applyThemePreference(nextPreference);
+							syncThemeControls();
+						};
+					}
+				};
+
+				const handleSystemThemeChange = () => {
+					const preference = getStoredPreference();
+					if (preference !== 'auto') {
 						return;
 					}
 
-					button.onclick = () => {
-						const nextTheme =
-							(document.documentElement.dataset.theme ?? getPreferredTheme()) === 'dark'
-								? 'light'
-								: 'dark';
-						applyTheme(nextTheme);
-						syncThemeControls();
-					};
+					applyThemePreference('auto');
+					syncThemeControls();
 				};
 
 				window.__bibliotecaTheme = window.__bibliotecaTheme ?? {
-					applyTheme,
+					applyThemePreference,
 					syncThemeControls,
 					bindThemeToggle,
+					syncSiteNavigation,
 				};
 
 				const refreshThemeUi = () => {
+					const preference = getStoredPreference();
 					const api = window.__bibliotecaTheme;
-					api.applyTheme(getPreferredTheme());
+					api.applyThemePreference(preference);
 					api.bindThemeToggle();
 					api.syncThemeControls();
+					api.syncSiteNavigation();
 				};
+
+				if (!window.__bibliotecaThemeMediaBound) {
+					mediaQuery.addEventListener('change', handleSystemThemeChange);
+					window.__bibliotecaThemeMediaBound = true;
+				}
 
 				document.addEventListener('astro:after-swap', refreshThemeUi);
 				document.addEventListener('astro:page-load', refreshThemeUi);
@@ -151,80 +251,6 @@ const { pageTitle } = Astro.props;
 </html>
 
 <style>
-	:root {
-		--page-bg:
-			radial-gradient(circle at top left, rgba(241, 193, 90, 0.2), transparent 24%),
-			linear-gradient(180deg, #f5efe5 0%, #ece0cf 100%);
-		--surface: rgba(255, 251, 245, 0.84);
-		--surface-strong: rgba(255, 248, 239, 0.96);
-		--surface-muted: rgba(17, 31, 25, 0.05);
-		--line: rgba(18, 34, 28, 0.12);
-		--text: #1b261f;
-		--text-soft: #5b685f;
-		--accent: #1d5a48;
-		--accent-strong: #0f362b;
-		--accent-contrast: #f7f1e6;
-		--highlight: #d26b2c;
-		--highlight-strong: #9f4718;
-		--highlight-soft: rgba(210, 107, 44, 0.14);
-		--hero-text: #f7f1e6;
-		--accent-soft: rgba(29, 90, 72, 0.12);
-		--hero-start: #15372e;
-		--hero-end: #2b5f51;
-		--shadow: 0 20px 70px rgba(42, 35, 19, 0.12);
-		--shadow-soft: 0 8px 30px rgba(42, 35, 19, 0.08);
-	}
-
-	:root[data-theme='dark'] {
-		--page-bg:
-			radial-gradient(circle at top left, rgba(78, 141, 120, 0.18), transparent 24%),
-			linear-gradient(180deg, #0d1612 0%, #101d18 100%);
-		--surface: rgba(17, 26, 22, 0.82);
-		--surface-strong: rgba(15, 24, 20, 0.96);
-		--surface-muted: rgba(245, 240, 232, 0.05);
-		--line: rgba(233, 227, 216, 0.12);
-		--text: #f1e8db;
-		--text-soft: #a5afa7;
-		--accent: #89c9b1;
-		--accent-strong: #c6f3dd;
-		--accent-contrast: #0f1915;
-		--highlight: #ff9e57;
-		--highlight-strong: #ffd2ad;
-		--highlight-soft: rgba(255, 158, 87, 0.16);
-		--hero-text: #f3ecdf;
-		--accent-soft: rgba(137, 201, 177, 0.12);
-		--hero-start: #14251f;
-		--hero-end: #21483c;
-		--shadow: 0 20px 70px rgba(0, 0, 0, 0.35);
-		--shadow-soft: 0 8px 30px rgba(0, 0, 0, 0.24);
-	}
-
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		min-height: 100%;
-	}
-
-	html {
-		background: #0f1915;
-		color-scheme: light dark;
-		scroll-behavior: smooth;
-	}
-
-	body {
-		background: var(--page-bg);
-		color: var(--text);
-		font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
-		transition:
-			background 0.25s ease,
-			color 0.25s ease;
-	}
-
-	:global(a) {
-		color: inherit;
-	}
-
 	.site-header {
 		position: sticky;
 		top: 0;
@@ -242,7 +268,7 @@ const { pageTitle } = Astro.props;
 		gap: 16px;
 		border: 1px solid var(--line);
 		border-radius: 18px;
-		background: var(--surface);
+		background: var(--sl-color-bg-nav);
 		backdrop-filter: blur(14px);
 		box-shadow: var(--shadow-soft);
 	}
@@ -260,7 +286,7 @@ const { pageTitle } = Astro.props;
 		display: grid;
 		place-items: center;
 		border-radius: 14px;
-		background: linear-gradient(135deg, var(--hero-start), var(--hero-end));
+		background: linear-gradient(135deg, var(--sl-color-accent-low), var(--sl-color-accent));
 		color: var(--accent-contrast);
 		font-weight: 800;
 	}
@@ -289,6 +315,10 @@ const { pageTitle } = Astro.props;
 		border-radius: 999px;
 		text-decoration: none;
 		color: var(--text-soft);
+		transition:
+			background 0.18s ease,
+			color 0.18s ease,
+			box-shadow 0.18s ease;
 	}
 
 	.site-nav a:hover {
@@ -296,28 +326,60 @@ const { pageTitle } = Astro.props;
 		color: var(--text);
 	}
 
-	.theme-toggle {
-		border: 0;
-		padding: 6px;
-		display: inline-flex;
-		align-items: center;
-		gap: 4px;
-		border-radius: 999px;
-		background: var(--surface-muted);
-		color: var(--text);
-		cursor: pointer;
+	.site-nav a.is-active {
+		background: var(--accent-soft);
+		color: var(--accent-strong);
+		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
 	}
 
-	.theme-toggle span {
-		padding: 8px 12px;
+	.theme-toggle {
+		padding: 5px;
+		display: inline-flex;
+		align-items: center;
+		gap: 3px;
 		border-radius: 999px;
-		font-size: 0.85rem;
-		font-weight: 700;
+		background:
+			linear-gradient(180deg, color-mix(in srgb, var(--surface-strong) 92%, transparent), var(--surface));
+		box-shadow:
+			inset 0 0 0 1px color-mix(in srgb, var(--line) 90%, transparent),
+			0 8px 20px color-mix(in srgb, var(--sl-color-black) 8%, transparent);
+	}
+
+	.theme-toggle button {
+		border: 0;
+		background: transparent;
+		color: var(--text-soft);
+		padding: 8px 13px;
+		border-radius: 999px;
+		font-size: 0.82rem;
+		font-weight: 600;
+		letter-spacing: 0.01em;
+		cursor: pointer;
+		transition:
+			background 0.18s ease,
+			color 0.18s ease,
+			box-shadow 0.18s ease,
+			opacity 0.18s ease;
+		opacity: 0.9;
+	}
+
+	.theme-toggle button:hover {
+		color: var(--text);
+		opacity: 1;
 	}
 
 	.theme-toggle .is-active {
-		background: var(--accent);
+		background:
+			linear-gradient(
+				135deg,
+				var(--sl-color-accent),
+				color-mix(in srgb, var(--sl-color-accent) 82%, white)
+			);
 		color: var(--accent-contrast);
+		opacity: 1;
+		box-shadow:
+			inset 0 0 0 1px color-mix(in srgb, white 12%, transparent),
+			0 10px 24px color-mix(in srgb, var(--accent) 28%, transparent);
 	}
 
 	@media (max-width: 820px) {

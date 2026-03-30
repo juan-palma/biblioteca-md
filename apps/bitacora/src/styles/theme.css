@@ -1,0 +1,172 @@
+:root,
+:root[data-theme='light'] {
+	/* Starlight-inspired base palette for light mode. */
+	--sl-color-white: hsl(220, 20%, 99%);
+	--sl-color-black: hsl(224, 10%, 10%);
+	--sl-color-gray-1: hsl(220, 14%, 96%);
+	--sl-color-gray-2: hsl(220, 9%, 23%);
+	--sl-color-gray-3: hsl(220, 7%, 38%);
+	--sl-color-gray-4: hsl(220, 7%, 56%);
+	--sl-color-gray-5: hsl(220, 13%, 91%);
+	--sl-color-gray-6: hsl(220, 16%, 97%);
+	--sl-color-accent-low: hsl(224, 88%, 90%);
+	--sl-color-accent: hsl(224deg 5.66% 61.33%);
+	--sl-color-accent-high: hsl(195.93deg 91.24% 87.58%);
+
+	/* Semantic aliases used by the project UI. */
+	--sl-color-text: var(--sl-color-gray-2);
+	--sl-color-text-accent: var(--sl-color-accent-high);
+	--sl-color-text-invert: var(--sl-color-white);
+	--sl-color-bg: var(--sl-color-white);
+	--sl-color-bg-nav: hsla(220, 33%, 99%, 0.82);
+	--sl-color-bg-sidebar: hsl(220, 16%, 97%);
+	--sl-color-bg-inline-code: hsl(220, 16%, 94%);
+	--sl-color-bg-accent: var(--sl-color-accent-low);
+	--sl-color-hairline-light: hsl(220, 13%, 88%);
+	--sl-color-hairline: hsl(220, 13%, 82%);
+	--sl-color-hairline-shade: hsla(220, 35%, 15%, 0.06);
+	--sl-color-backdrop-overlay: hsla(223, 13%, 10%, 0.16);
+
+	/* Project-level tokens. Keep highlight separate from Astro/Starlight base accent. */
+	--page-bg: hsl(220, 16%, 98%);
+	--surface: hsla(220, 20%, 99%, 0.86);
+	--surface-strong: hsla(220, 20%, 99%, 0.97);
+	--surface-muted: hsla(220, 7%, 38%, 0.06);
+	--line: var(--sl-color-hairline);
+	--text: var(--sl-color-text);
+	--text-soft: var(--sl-color-gray-3);
+	--accent: var(--sl-color-accent);
+	--accent-strong: var(--sl-color-text-accent);
+	--accent-contrast: var(--sl-color-text-invert);
+	--highlight: #ff7a59;
+	--highlight-strong: #d14d2c;
+	--highlight-soft: rgba(255, 122, 89, 0.14);
+	--hero-text: var(--sl-color-white);
+	--accent-soft: hsla(224, 90%, 60%, 0.1);
+	--hero-start: hsl(224, 54%, 20%);
+	--hero-end: hsl(224, 70%, 35%);
+	--shadow: 0 20px 70px rgba(15, 23, 42, 0.1);
+	--shadow-soft: 0 10px 34px rgba(15, 23, 42, 0.06);
+}
+
+:root[data-theme='dark'] {
+	/* Starlight-inspired base palette for dark mode. */
+	--sl-color-white: hsl(220, 20%, 99%);
+	--sl-color-black: hsl(224, 10%, 10%);
+	--sl-color-gray-1: hsl(224, 14%, 86%);
+	--sl-color-gray-2: hsl(224, 20%, 94%);
+	--sl-color-gray-3: hsl(224, 9%, 68%);
+	--sl-color-gray-4: hsl(224, 6%, 56%);
+	--sl-color-gray-5: hsl(224, 15%, 22%);
+	--sl-color-gray-6: hsl(224, 18%, 16%);
+	--sl-color-accent-low: hsl(224, 54%, 20%);
+	--sl-color-accent: hsl(192, 15%, 66%);
+	--sl-color-accent-high: hsl(224, 100%, 85%);
+
+	/* Semantic aliases used by the project UI. */
+	--sl-color-text: var(--sl-color-gray-2);
+	--sl-color-text-accent: var(--sl-color-accent-high);
+	--sl-color-text-invert: var(--sl-color-accent-low);
+	--sl-color-bg: var(--sl-color-black);
+	--sl-color-bg-nav: var(--sl-color-gray-6);
+	--sl-color-bg-sidebar: var(--sl-color-gray-6);
+	--sl-color-bg-inline-code: var(--sl-color-gray-5);
+	--sl-color-bg-accent: var(--sl-color-accent-high);
+	--sl-color-hairline-light: var(--sl-color-gray-5);
+	--sl-color-hairline: var(--sl-color-gray-6);
+	--sl-color-hairline-shade: var(--sl-color-black);
+	--sl-color-backdrop-overlay: hsla(223, 13%, 10%, 0.66);
+
+	/* Project-level tokens. Keep highlight separate from Astro/Starlight base accent. */
+	--page-bg: hsl(224, 10%, 10%);
+	--surface: hsla(224, 18%, 16%, 0.84);
+	--surface-strong: hsla(224, 18%, 16%, 0.96);
+	--surface-muted: hsla(224, 9%, 68%, 0.06);
+	--line: var(--sl-color-hairline-light);
+	--text: var(--sl-color-text);
+	--text-soft: var(--sl-color-gray-3);
+	--accent: var(--sl-color-accent);
+	--accent-strong: var(--sl-color-text-accent);
+	--accent-contrast: var(--sl-color-text-invert);
+	--highlight: #ff6c44;
+	--highlight-strong: #d7e20a;
+	--highlight-soft: rgba(255, 139, 107, 0.16);
+	--hero-text: var(--sl-color-white);
+	--accent-soft: hsla(224, 100%, 60%, 0.12);
+	--hero-start: hsl(224, 18%, 16%);
+	--hero-end: hsl(224, 54%, 20%);
+	--shadow: 0 20px 70px rgba(0, 0, 0, 0.4);
+	--shadow-soft: 0 10px 34px rgba(0, 0, 0, 0.24);
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme]) {
+		/* Fallback before JS hydration when system preference is dark. */
+		--sl-color-white: hsl(220, 20%, 99%);
+		--sl-color-black: hsl(224, 10%, 10%);
+		--sl-color-gray-1: hsl(224, 14%, 86%);
+		--sl-color-gray-2: hsl(224, 20%, 94%);
+		--sl-color-gray-3: hsl(224, 9%, 68%);
+		--sl-color-gray-4: hsl(224, 6%, 56%);
+		--sl-color-gray-5: hsl(224, 15%, 22%);
+		--sl-color-gray-6: hsl(224, 18%, 16%);
+		--sl-color-accent-low: hsl(224, 54%, 20%);
+		--sl-color-accent: hsl(224, 100%, 60%);
+		--sl-color-accent-high: hsl(224, 100%, 85%);
+		--sl-color-text: var(--sl-color-gray-2);
+		--sl-color-text-accent: var(--sl-color-accent-high);
+		--sl-color-text-invert: var(--sl-color-accent-low);
+		--sl-color-bg: var(--sl-color-black);
+		--sl-color-bg-nav: var(--sl-color-gray-6);
+		--sl-color-bg-sidebar: var(--sl-color-gray-6);
+		--sl-color-bg-inline-code: var(--sl-color-gray-5);
+		--sl-color-bg-accent: var(--sl-color-accent-high);
+		--sl-color-hairline-light: var(--sl-color-gray-5);
+		--sl-color-hairline: var(--sl-color-gray-6);
+		--sl-color-hairline-shade: var(--sl-color-black);
+		--sl-color-backdrop-overlay: hsla(223, 13%, 10%, 0.66);
+		--page-bg: hsl(224, 10%, 10%);
+		--surface: hsla(224, 18%, 16%, 0.84);
+		--surface-strong: hsla(224, 18%, 16%, 0.96);
+		--surface-muted: hsla(224, 9%, 68%, 0.06);
+		--line: var(--sl-color-hairline-light);
+		--text: var(--sl-color-text);
+		--text-soft: var(--sl-color-gray-3);
+		--accent: var(--sl-color-accent);
+		--accent-strong: var(--sl-color-text-accent);
+		--accent-contrast: var(--sl-color-text-invert);
+		--highlight: #ff8b6b;
+		--highlight-strong: #ffd2c8;
+		--highlight-soft: rgba(255, 139, 107, 0.16);
+		--hero-text: var(--sl-color-white);
+		--accent-soft: hsla(224, 100%, 60%, 0.12);
+		--hero-start: hsl(224, 18%, 16%);
+		--hero-end: hsl(224, 54%, 20%);
+		--shadow: 0 20px 70px rgba(0, 0, 0, 0.4);
+		--shadow-soft: 0 10px 34px rgba(0, 0, 0, 0.24);
+	}
+}
+
+html,
+body {
+	margin: 0;
+	width: 100%;
+	min-height: 100%;
+}
+
+html {
+	background: var(--page-bg);
+	color-scheme: light dark;
+	scroll-behavior: smooth;
+}
+
+body {
+	background: var(--page-bg);
+	color: var(--text);
+	font-family: 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+	transition: color 0.25s ease;
+}
+
+a {
+	color: inherit;
+}

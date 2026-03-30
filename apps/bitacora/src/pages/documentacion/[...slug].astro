@@ -40,7 +40,7 @@ const isSectionLanding = page.kind === 'section-index';
 
 <Layout pageTitle={page.title}>
 	<div class="library-shell">
-		<aside class="left-rail">
+		<aside class="left-rail" transition:persist>
 			<a class="home-link" href="/documentacion">Todas las secciones</a>
 
 			<nav aria-label="Secciones" class="knowledge-tree">
@@ -49,9 +49,9 @@ const isSectionLanding = page.kind === 'section-index';
 						<details
 							class="section-group"
 							data-section-group={item.slug}
-							data-current-section={item.slug === section.slug ? 'true' : 'false'}
+							data-section-url={item.url}
 						>
-							<summary class:list={['section-summary', item.slug === section.slug && 'current-section']}>
+							<summary class="section-summary">
 								<span>{item.title}</span>
 								<small>{item.documents.length}</small>
 							</summary>
@@ -60,7 +60,7 @@ const isSectionLanding = page.kind === 'section-index';
 								{
 									item.documents.map((document) => (
 										<li>
-											<a class:list={[document.id === page.id && 'active']} href={document.url}>
+											<a href={document.url} data-doc-link>
 												{document.title}
 											</a>
 										</li>
@@ -142,16 +142,22 @@ const isSectionLanding = page.kind === 'section-index';
 <script>
 	import { gsap } from 'gsap';
 
+	const getPathname = (value) => value.replace(/\/+$/, '') || '/';
+
 	const setupSectionTree = () => {
-		const storageKey = 'biblioteca-section-tree-v2';
+		const storageKey = 'biblioteca-section-tree-v3';
 		const groups = Array.from(document.querySelectorAll('[data-section-group]'));
 
 		if (groups.length === 0) {
 			return;
 		}
 
-		const savedState = sessionStorage.getItem(storageKey);
-		const parsedState = savedState ? JSON.parse(savedState) : {};
+		let storedState = {};
+		try {
+			storedState = JSON.parse(localStorage.getItem(storageKey) ?? '{}');
+		} catch {
+			storedState = {};
+		}
 
 		for (const group of groups) {
 			if (!(group instanceof HTMLDetailsElement)) {
@@ -163,24 +169,52 @@ const isSectionLanding = page.kind === 'section-index';
 				continue;
 			}
 
-			if (savedState) {
-				group.open = parsedState[slug] === true;
-			} else {
-				group.open = group.dataset.currentSection === 'true';
-			}
-
+			group.open = storedState[slug] === true;
 			group.ontoggle = () => {
-				parsedState[slug] = group.open;
-				sessionStorage.setItem(storageKey, JSON.stringify(parsedState));
+				storedState[slug] = group.open;
+				localStorage.setItem(storageKey, JSON.stringify(storedState));
 			};
 		}
 	};
 
+	const syncSectionTreeState = () => {
+		const currentPath = getPathname(window.location.pathname);
+		const groups = Array.from(document.querySelectorAll('[data-section-group]'));
+
+		for (const group of groups) {
+			if (!(group instanceof HTMLDetailsElement)) {
+				continue;
+			}
+
+			const sectionUrl = getPathname(group.dataset.sectionUrl ?? '');
+			const isCurrentSection =
+				sectionUrl !== '/' && (currentPath === sectionUrl || currentPath.startsWith(`${sectionUrl}/`));
+			const summary = group.querySelector('.section-summary');
+
+			if (summary instanceof HTMLElement) {
+				summary.classList.toggle('current-section', isCurrentSection);
+			}
+
+			const links = group.querySelectorAll('[data-doc-link]');
+			for (const link of links) {
+				if (!(link instanceof HTMLAnchorElement)) {
+					continue;
+				}
+
+				const isActive = getPathname(link.pathname) === currentPath;
+				link.classList.toggle('active', isActive);
+				link.setAttribute('aria-current', isActive ? 'page' : 'false');
+			}
+		}
+	};
+
 	const setupActiveToc = () => {
+		window.__bibliotecaTocCleanup?.();
 		const tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'));
 		const marker = document.querySelector('[data-toc-marker]');
 
 		if (tocLinks.length === 0) {
+			window.__bibliotecaTocCleanup = undefined;
 			return;
 		}
 
@@ -189,6 +223,7 @@ const isSectionLanding = page.kind === 'section-index';
 			.filter(Boolean);
 
 		if (headings.length === 0) {
+			window.__bibliotecaTocCleanup = undefined;
 			return;
 		}
 
@@ -240,12 +275,27 @@ const isSectionLanding = page.kind === 'section-index';
 		updateActiveHeading();
 		window.addEventListener('scroll', requestUpdate, { passive: true });
 		window.addEventListener('resize', requestUpdate);
+		window.__bibliotecaTocCleanup = () => {
+			window.removeEventListener('scroll', requestUpdate);
+			window.removeEventListener('resize', requestUpdate);
+		};
 	};
 
-	document.addEventListener('astro:page-load', setupSectionTree);
-	document.addEventListener('astro:page-load', setupActiveToc);
-	setupSectionTree();
-	setupActiveToc();
+	const refreshDocsUi = () => {
+		setupSectionTree();
+		syncSectionTreeState();
+		setupActiveToc();
+	};
+
+	window.__bibliotecaDocsRefresh = refreshDocsUi;
+
+	if (!window.__bibliotecaDocsBound) {
+		document.addEventListener('astro:after-swap', () => window.__bibliotecaDocsRefresh?.());
+		document.addEventListener('astro:page-load', () => window.__bibliotecaDocsRefresh?.());
+		window.__bibliotecaDocsBound = true;
+	}
+
+	refreshDocsUi();
 </script>
 
 <style>
@@ -254,7 +304,7 @@ const isSectionLanding = page.kind === 'section-index';
 		margin: 0 auto;
 		padding: 24px 24px 48px;
 		display: grid;
-		grid-template-columns: 300px minmax(0, 1fr) 240px;
+		grid-template-columns: 286px minmax(0, 1fr) 228px;
 		gap: 24px;
 	}
 
@@ -270,7 +320,7 @@ const isSectionLanding = page.kind === 'section-index';
 
 	.left-rail,
 	.right-rail {
-		padding: 20px;
+		padding: 18px;
 		position: sticky;
 		top: 94px;
 		align-self: start;
@@ -290,9 +340,13 @@ const isSectionLanding = page.kind === 'section-index';
 
 	.home-link {
 		display: inline-block;
-		margin-bottom: 20px;
+		margin-bottom: 16px;
+		font-size: 0.78rem;
 		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
 		color: var(--highlight);
+		opacity: 0.94;
 	}
 
 	.section-docs,
@@ -305,20 +359,20 @@ const isSectionLanding = page.kind === 'section-index';
 
 	.section-docs li + li,
 	.toc-list li + li {
-		margin-top: 4px;
+		margin-top: 2px;
 	}
 
 	.section-docs a {
 		display: block;
 		position: relative;
-		padding: 3px 0 3px 12px;
-		margin-left: 14px;
-		border-left: 1px solid rgba(127, 143, 133, 0.32);
-		font-size: 0.9rem;
-		line-height: 1.35;
-		font-weight: 600;
+		padding: 4px 0 4px 13px;
+		margin-left: 12px;
+		border-left: 1px solid color-mix(in srgb, var(--text-soft) 22%, transparent);
+		font-size: 0.875rem;
+		line-height: 1.45;
+		font-weight: 500;
 		color: var(--accent);
-		border-radius: 0 10px 10px 0;
+		border-radius: 0 8px 8px 0;
 		transition:
 			color 0.18s ease,
 			background 0.18s ease,
@@ -327,7 +381,6 @@ const isSectionLanding = page.kind === 'section-index';
 
 	.section-docs a.active {
 		color: var(--highlight-strong);
-		font-weight: 600;
 		border-left-color: var(--highlight);
 		background: var(--highlight-soft);
 		box-shadow: inset 2px 0 0 var(--highlight);
@@ -335,7 +388,7 @@ const isSectionLanding = page.kind === 'section-index';
 
 	.knowledge-tree {
 		display: grid;
-		gap: 12px;
+		gap: 10px;
 	}
 
 	.section-group {
@@ -350,15 +403,21 @@ const isSectionLanding = page.kind === 'section-index';
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 12px;
-		padding: 12px 14px;
+		gap: 10px;
+		padding: 10px 12px;
 		cursor: pointer;
-		font-weight: 700;
-		font-size: 1.04rem;
+		font-weight: 600;
+		font-size: 0.92rem;
+		line-height: 1.35;
 		border: 1px solid var(--line);
-		border-radius: 14px;
+		border-radius: 12px;
 		background: var(--surface-strong);
 		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+		transition:
+			border-color 0.18s ease,
+			background 0.18s ease,
+			color 0.18s ease,
+			box-shadow 0.18s ease;
 	}
 
 	.section-summary::-webkit-details-marker {
@@ -367,19 +426,22 @@ const isSectionLanding = page.kind === 'section-index';
 
 	.section-summary::before {
 		content: '+';
-		margin-right: 10px;
+		margin-right: 8px;
+		font-size: 0.9rem;
 		font-weight: 500;
 		color: var(--text-soft);
 	}
 
 	.section-summary small {
-		min-width: 26px;
-		height: 26px;
+		min-width: 22px;
+		height: 22px;
 		display: inline-grid;
 		place-items: center;
 		border-radius: 999px;
 		background: var(--highlight-soft);
 		color: var(--highlight);
+		font-size: 0.74rem;
+		font-weight: 700;
 	}
 
 	.section-group[open] .section-summary::before {
@@ -388,18 +450,19 @@ const isSectionLanding = page.kind === 'section-index';
 
 	.section-summary.current-section {
 		background: var(--highlight-soft);
+		border-color: color-mix(in srgb, var(--highlight) 18%, var(--line));
 	}
 
 	.section-docs {
-		padding: 8px 2px 8px 12px;
-		margin: 4px 0 8px 12px;
+		padding: 6px 2px 4px 10px;
+		margin: 2px 0 6px 10px;
 	}
 
 	.rail-title {
-		margin: 0 0 12px;
-		font-size: 0.8rem;
+		margin: 0 0 10px;
+		font-size: 0.72rem;
 		text-transform: uppercase;
-		letter-spacing: 0.1em;
+		letter-spacing: 0.12em;
 		color: var(--text-soft);
 	}
 
@@ -476,11 +539,23 @@ const isSectionLanding = page.kind === 'section-index';
 
 	.toc-shell {
 		position: relative;
+		padding-left: 10px;
+	}
+
+	.toc-shell::before {
+		content: '';
+		position: absolute;
+		left: 1px;
+		top: 4px;
+		bottom: 4px;
+		width: 1px;
+		background: color-mix(in srgb, var(--text-soft) 18%, transparent);
+		border-radius: 999px;
 	}
 
 	.toc-marker {
 		position: absolute;
-		left: -10px;
+		left: -3px;
 		top: 0;
 		width: 8px;
 		height: 8px;
@@ -491,16 +566,18 @@ const isSectionLanding = page.kind === 'section-index';
 	}
 
 	.toc-list .nested {
-		padding-left: 12px;
+		padding-left: 14px;
 	}
 
 	.toc-list a {
 		display: block;
 		position: relative;
-		padding: 7px 10px;
-		border-radius: 12px;
+		padding: 4px 0 4px 12px;
+		border-radius: 8px;
 		color: var(--text-soft);
-		font-weight: 600;
+		font-size: 0.845rem;
+		line-height: 1.45;
+		font-weight: 500;
 		transition:
 			color 0.18s ease,
 			background 0.18s ease,
@@ -513,8 +590,13 @@ const isSectionLanding = page.kind === 'section-index';
 		box-shadow: none;
 	}
 
+	.toc-list a:hover {
+		color: var(--text);
+	}
+
 	.toc-empty {
 		margin: 0;
+		font-size: 0.84rem;
 		color: var(--text-soft);
 	}
 

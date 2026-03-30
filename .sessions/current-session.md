@@ -24,6 +24,8 @@
 - Define the first MDX component allowlist and validation path
 - Design and populate the public home at `/`
 - Prepare GitHub remote and VPS domain/deploy path when infrastructure details are ready
+- Keep `content-authoring-kit/` aligned with the real content contract as the model evolves
+- Confirm local UX after moving docs navigation to persisted left rail + `localStorage`
 
 ## Risks / Blockers
 - MDX component strategy is still only partially defined and requires allowlist implementation
@@ -49,3 +51,10 @@
 - `apps/bitacora/src/pages/documentacion/index.astro`
 - `apps/bitacora/src/pages/documentacion/[...slug].astro`
 - `apps/bitacora/src/pages/index.astro`
+- `content-authoring-kit/README.md`
+- `content-authoring-kit/demo/section-demo/index.md`
+- `content-authoring-kit/demo/section-demo/primer-documento.md`
+
+## Latest Update
+- The docs experience was refactored toward an Astro Docs style model: the left rail now uses `transition:persist`, section expansion is stored in `localStorage`, and theme selection now supports `Auto`, `Día`, and `Noche` with system preference sync.
+- Theme tokens were extracted from `Layout.astro` into `apps/bitacora/src/styles/theme.css` so the palette can be edited from a single dedicated source.
