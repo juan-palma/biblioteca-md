@@ -150,6 +150,36 @@ Detailed API contracts, integration specifications, and data schemas.
 - Section landing and document rendering can share a catch-all strategy if it simplifies implementation, but the content contract remains the same.
 - Any future trailing slash policy must be validated against Astro v6 behavior, especially for endpoints with file extensions.
 
+### UI Interaction Contract
+
+**Rule:** interactive states must not cause layout shifts.
+
+**Applies to:**
+- side navigation
+- TOC links
+- menus
+- toggles
+- tabs
+- buttons
+- hover, focus, active, selected and current states
+
+**Forbidden for interactive state changes:**
+- changing `font-size`
+- changing `font-weight`
+- changing `line-height`
+- changing `padding` or `margin` when it affects layout flow
+- any style change that pushes adjacent content or causes text wrapping changes
+
+**Allowed state techniques:**
+- color changes
+- background changes
+- border or inset shadow changes
+- glow or opacity changes
+- pseudo-elements with absolute positioning
+- transforms only when they do not alter surrounding layout flow
+
+**Reasoning:** sidebars and reading shells must remain visually stable while the user explores content. State feedback should be perceptible without moving surrounding elements.
+
 ## Upgrade Plan Contract
 
 ### Objective
