@@ -1,0 +1,57 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout pageTitle="Biblioteca">
+	<main class="home">
+		<p class="eyebrow">Biblioteca técnica</p>
+		<h1>Contenido estructurado desde Astro Content Collections</h1>
+		<p>
+			El prototipo ya corre sobre Astro 6 y la navegación sale de una colección
+			única derivada del filesystem.
+		</p>
+		<a href="/documentacion">Abrir documentación</a>
+	</main>
+</Layout>
+
+<style>
+	:global(body) {
+		margin: 0;
+		font-family: "Inter", system-ui, sans-serif;
+		background: linear-gradient(135deg, #17352d 0%, #0e1d19 100%);
+		color: #f8f1e6;
+	}
+
+	.home {
+		min-height: 100vh;
+		display: grid;
+		place-content: center;
+		gap: 16px;
+		max-width: 720px;
+		padding: 32px;
+		margin: 0 auto;
+	}
+
+	.eyebrow {
+		margin: 0;
+		text-transform: uppercase;
+		letter-spacing: 0.12em;
+		font-size: 0.78rem;
+		opacity: 0.7;
+	}
+
+	h1,
+	p {
+		margin: 0;
+	}
+
+	a {
+		width: fit-content;
+		padding: 12px 18px;
+		border-radius: 999px;
+		background: #f2c66d;
+		color: #17352d;
+		text-decoration: none;
+		font-weight: 700;
+	}
+</style>

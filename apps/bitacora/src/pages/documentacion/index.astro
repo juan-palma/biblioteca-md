@@ -1,0 +1,108 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { getLibrarySections } from "../../lib/library";
+
+const pageTitle = "Documentación de Proyectos";
+const sections = await getLibrarySections();
+---
+
+<Layout pageTitle={pageTitle}>
+	<main class="library-index">
+		<header class="hero">
+			<p class="eyebrow">Biblioteca</p>
+			<h1>{pageTitle}</h1>
+			<p>
+				Catálogo generado desde el contenido local. Cada sección se descubre desde
+				`src/content/documentacion` sin colecciones hardcodeadas por tema.
+			</p>
+		</header>
+
+		<ul class="section-grid">
+			{
+				sections.map((section) => (
+					<li class="section-card">
+						<a href={section.url} class="section-link">
+							<p class="section-kicker">{section.slug}</p>
+							<h2>{section.title}</h2>
+							<p>{section.summary || "Sin resumen todavía."}</p>
+							<span>{section.documents.length} documento(s)</span>
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</main>
+</Layout>
+
+<style>
+	:global(body) {
+		margin: 0;
+		font-family: "Inter", system-ui, sans-serif;
+		background: #f4efe6;
+		color: #1f2a22;
+	}
+
+	.library-index {
+		max-width: 1100px;
+		margin: 0 auto;
+		padding: 48px 24px 64px;
+	}
+
+	.hero {
+		margin-bottom: 32px;
+		padding: 32px;
+		border-radius: 24px;
+		background: linear-gradient(135deg, #14342c 0%, #264f44 100%);
+		color: #f8f1e6;
+	}
+
+	.eyebrow,
+	.section-kicker {
+		margin: 0 0 8px;
+		text-transform: uppercase;
+		letter-spacing: 0.12em;
+		font-size: 0.75rem;
+		opacity: 0.72;
+	}
+
+	.hero h1,
+	.section-card h2 {
+		margin: 0 0 12px;
+	}
+
+	.hero p {
+		max-width: 60ch;
+		margin: 0;
+	}
+
+	.section-grid {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+		gap: 20px;
+	}
+
+	.section-card {
+		background: rgba(255, 255, 255, 0.7);
+		border: 1px solid rgba(20, 52, 44, 0.12);
+		border-radius: 20px;
+		backdrop-filter: blur(10px);
+	}
+
+	.section-link {
+		display: block;
+		padding: 24px;
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.section-link span {
+		display: inline-block;
+		margin-top: 16px;
+		font-size: 0.9rem;
+		font-weight: 600;
+		color: #2f6a5a;
+	}
+</style>
